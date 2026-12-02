@@ -1,1 +1,52 @@
-
+name: Crea APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Installa dipendenze
+        run: npm install
+      - name: Crea progetto Android
+        run: npx cap add android
+      - name: Aggiungi parte nativa (servizio, sveglia, permessi)
+        run: |
+          PKG=$(node -p "require('./capacitor.config.json').appId")
+          DIR=android/app/src/main/java/$(echo "$PKG" | tr . /)
+          mkdir -p "$DIR"
+          for f in nativo/*.java; do sed "s/__PKG__/$PKG/g" "$f" > "$DIR/$(basename "$f")"; done
+          cp nativo/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+      - name: Icona personalizzata
+        run: |
+          if [ -d icone/res ]; then
+            cp -r icone/res/. android/app/src/main/res/
+          fi
+      - name: Sincronizza
+        run: npx cap sync android
+      - name: Firma fissa (cosi' gli aggiornamenti si installano sopra senza disinstallare)
+        run: |
+          if [ -f firma/debug.keystore ]; then
+            mkdir -p ~/.android
+            cp firma/debug.keystore ~/.android/debug.keystore
+          else
+            echo "ATTENZIONE: firma/debug.keystore mancante, uso la firma automatica"
+          fi
+      - name: Compila APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prenotazione-palestra-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
