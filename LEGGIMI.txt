@@ -1,0 +1,4 @@
+1. Carica TUTTO il contenuto di questa cartella in un repository GitHub (compresa la cartella nascosta .github).
+2. Vai su Actions > "Crea APK" > Run workflow. Dopo 4-6 minuti scarica "prenotazione-palestra-apk" (e' uno zip con app-debug.apk).
+3. Logo e sfondo: metti logo.jpg e sfondo.jpg in www/img (opzionali).
+4. Icona personalizzata: metti un PNG 1024x1024 in assets/icon-only.png.

@@ -1,0 +1,8 @@
+{
+  "appId": "com.prenota.palestra",
+  "appName": "Prenotazione Palestra",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

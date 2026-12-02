@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prenotazione Automatica</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Logo in alto fisso su tutte le schermate -->
+        <div class="app-header-logo">
+            <img src="img/logo.jpg" alt="Logo" onerror="this.style.display='none'">
+        </div>
+
+        <!-- HOME -->
+        <div id="view-home" class="view active">
+            <h1>Prenotazione Automatica</h1>
+
+            <!-- Flag Attiva/Disattiva -->
+            <div class="status-toggle-container">
+                <label class="switch">
+                    <input type="checkbox" id="script-status-toggle">
+                    <span class="slider round"></span>
+                </label>
+                <span id="status-label" class="status-text">Script Disattivato</span>
+            </div>
+
+            <p id="home-licenza" class="avviso-licenza" data-avviso hidden></p>
+
+            <div class="run-box">
+                <p id="run-next" class="run-next">Script non attivo</p>
+                <p id="run-count" class="run-count">--:--:--</p>
+            </div>
+
+            <!-- Solo gli esiti delle prenotazioni -->
+            <ul id="home-esiti" class="home-esiti"></ul>
+
+            <p id="home-vuoto" class="home-vuoto" hidden>Nessuna prenotazione impostata</p>
+            <p class="versione">Vers. R 1</p>
+        </div>
+
+        <!-- ATTIVAZIONE -->
+        <div id="view-attivazione" class="view">
+            <h2 style="text-align:center;">Attivazione</h2>
+            <p class="avviso-licenza" data-avviso hidden></p>
+            <div class="licenza-box">
+                <h3>Codice e attivazione</h3>
+                <div class="input-group">
+                    <label for="seriale-dispositivo">Codice dispositivo (non modificabile)</label>
+                    <input type="text" id="seriale-dispositivo" readonly value="...">
+                </div>
+                <div class="licenza-azioni">
+                    <button type="button" id="btn-copia-seriale" class="btn secondary-btn">Copia</button>
+                    <button type="button" id="btn-condividi-seriale" class="btn secondary-btn">Condividi</button>
+                </div>
+                <div class="input-group" style="margin-top:12px;">
+                    <label for="attivazione">Seriale di attivazione (te lo dà il proprietario)</label>
+                    <input type="text" id="attivazione" placeholder="Inserisci il seriale" autocapitalize="characters" autocomplete="off" spellcheck="false">
+                </div>
+                <button type="button" id="btn-attiva" class="btn save-btn" style="margin-top:12px;">Attiva</button>
+                <p class="licenza-nota">Per la licenza l'app comunica al proprietario il codice dispositivo, la versione e l'ultimo accesso. Non comunica la tua password né le tue prenotazioni.</p>
+            </div>
+
+        </div>
+
+        <!-- LOGIN -->
+        <div id="view-login" class="view">
+            <h2 style="text-align:center;">Login</h2>
+            <p class="avviso-licenza" data-avviso hidden></p>
+
+            <h3 class="sezione">Account TeamWell</h3>
+            <p class="subtitle">Immetti l'account e la password che usi per accedere all'app di TeamWell.</p>
+            <form id="form-login" class="form-content">
+                <div class="input-group">
+                    <label for="username">Account / Username</label>
+                    <input type="text" id="username" placeholder="Inserisci account" required autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password in chiaro</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Inserisci password" required autocomplete="current-password">
+                        <button type="button" id="toggle-password" class="btn-toggle">Mostra</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn save-btn">Salva Login</button>
+            </form>
+
+            <div class="test-box">
+                <button type="button" id="btn-test" class="btn secondary-btn">Prova ora (senza prenotare)</button>
+                <ul id="test-log" class="run-log"></ul>
+            </div>
+        </div>
+
+        <!-- IMPOSTA PRENOTAZIONI -->
+        <div id="view-pren" class="view">
+            <h2 style="text-align:center;">Imposta prenotazioni</h2>
+            <p class="subtitle" style="text-align:center;">Per ogni corso scegli quando si svolge e quando deve partire la prenotazione.</p>
+            <button id="btn-aggiorna-corsi" class="btn primary-btn">
+                <span class="icon">🔄</span> Aggiorna elenco corsi
+            </button>
+            <p id="verifica-esito" class="verifica-esito"></p>
+            <div id="verifica-lista" class="controllo-lista"></div>
+
+            <form id="form-pren" class="form-content">
+                <div id="pren-container" class="pren-list">
+                    <!-- Prenotazioni dinamiche -->
+                </div>
+
+                <div class="booking-actions">
+                    <button type="button" id="btn-add-pren" class="btn secondary-btn">+ Aggiungi prenotazione</button>
+                    <button type="submit" class="btn save-btn">Salva prenotazioni</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- CONTROLLA PRENOTAZIONI -->
+        <div id="view-controllo" class="view">
+            <h2 style="text-align:center;">Prenotazioni impostate</h2>
+            <div id="controllo-lista" class="controllo-lista"></div>
+        </div>
+
+        <!-- LOG -->
+        <div id="view-log" class="view">
+            <h2 style="text-align:center;">Log prenotazioni</h2>
+            <div id="log-lista" class="controllo-lista"></div>
+            <details class="dettagli">
+                <summary>Dettagli tecnici</summary>
+                <ul id="run-log" class="run-log"></ul>
+            </details>
+        </div>
+    </div>
+
+    <!-- Menù fisso in basso -->
+    <nav class="menu-fisso" id="menu-fisso">
+        <button class="menu-voce active" data-target="view-home"><span class="menu-ico">🏠</span><span>HOME</span></button>
+        <button class="menu-voce" data-target="view-login"><span class="menu-ico">🔑</span><span>LOGIN</span></button>
+        <button class="menu-voce" data-target="view-attivazione"><span class="menu-ico">✅</span><span>ATTIVAZIONE</span></button>
+        <button class="menu-voce" data-target="view-pren"><span class="menu-ico">📅</span><span>IMPOSTA</span></button>
+        <button class="menu-voce" data-target="view-controllo"><span class="menu-ico">📋</span><span>CONTROLLA</span></button>
+        <button class="menu-voce" data-target="view-log"><span class="menu-ico">🧾</span><span>LOG</span></button>
+    </nav>
+
+    <!-- Allarme prenotazione non riuscita -->
+    <div id="allarme" class="allarme" hidden>
+        <p id="allarme-testo"></p>
+        <button type="button" id="allarme-spegni">Spegni allarme</button>
+    </div>
+
+    <!-- Toast di notifica -->
+    <div id="toast" class="toast">Salvato con successo!</div>
+
+    <script src="js/prenota.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
